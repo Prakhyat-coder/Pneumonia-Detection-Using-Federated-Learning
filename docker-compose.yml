@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  federated-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.python
+    command: python federated_server.py
+    ports:
+      - "5001:5001"
+    restart: always
+
+  python-inference:
+    build:
+      context: .
+      dockerfile: Dockerfile.python
+    command: python enhanced_app.py
+    ports:
+      - "5000:5000"
+    environment:
+      - FL_SERVER_URL=http://federated-server:5001
+    depends_on:
+      - federated-server
+    restart: always
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.node
+    ports:
+      - "4000:4000"
+    environment:
+      - PORT=4000
+      - PYTHON_INFERENCE_URL=http://python-inference:5000
+      - FL_SERVER_URL=http://federated-server:5001
+    depends_on:
+      - python-inference
+      - federated-server
+    restart: always
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - api-gateway
+    restart: always
