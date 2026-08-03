@@ -2,7 +2,7 @@ services:
   # 1. Federated Learning Aggregator Server
   - type: web
     name: fed-pneumo-fl-server
-    env: python
+    runtime: python
     region: oregon
     plan: free
     buildCommand: pip install -r backend/enhanced_requirements.txt
@@ -14,7 +14,7 @@ services:
   # 2. Enhanced ViT Inference Backend API
   - type: web
     name: fed-pneumo-inference-api
-    env: python
+    runtime: python
     region: oregon
     plan: free
     buildCommand: pip install -r backend/enhanced_requirements.txt
@@ -31,7 +31,7 @@ services:
   # 3. Node.js API Gateway
   - type: web
     name: fed-pneumo-api-gateway
-    env: node
+    runtime: node
     region: oregon
     plan: free
     buildCommand: cd server && npm install
@@ -51,8 +51,9 @@ services:
           property: host
 
   # 4. React Enterprise Web UI (Static Site)
-  - type: static
+  - type: web
     name: fed-pneumo-care-ui
+    runtime: static
     buildCommand: cd frontend/pneumonia-classifier && npm install && npm run build
     staticPublishPath: ./frontend/pneumonia-classifier/dist
     routes:
