@@ -51,10 +51,8 @@ services:
           property: host
 
   # 4. React Enterprise Web UI (Static Site)
-  - type: web
+  - type: static
     name: fed-pneumo-care-ui
-    env: static
-    plan: free
     buildCommand: cd frontend/pneumonia-classifier && npm install && npm run build
     staticPublishPath: ./frontend/pneumonia-classifier/dist
     routes:
