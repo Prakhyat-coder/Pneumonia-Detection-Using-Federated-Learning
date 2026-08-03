@@ -54,7 +54,6 @@ services:
   - type: web
     name: fed-pneumo-care-ui
     env: static
-    region: oregon
     plan: free
     buildCommand: cd frontend/pneumonia-classifier && npm install && npm run build
     staticPublishPath: ./frontend/pneumonia-classifier/dist
