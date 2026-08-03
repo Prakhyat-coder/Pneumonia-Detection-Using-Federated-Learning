@@ -1,0 +1,64 @@
+services:
+  # 1. Federated Learning Aggregator Server
+  - type: web
+    name: fed-pneumo-fl-server
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r backend/enhanced_requirements.txt
+    startCommand: gunicorn --chdir backend federated_server:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.10.12
+
+  # 2. Enhanced ViT Inference Backend API
+  - type: web
+    name: fed-pneumo-inference-api
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r backend/enhanced_requirements.txt
+    startCommand: gunicorn --chdir backend enhanced_app:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.10.12
+      - key: FL_SERVER_URL
+        fromService:
+          type: web
+          name: fed-pneumo-fl-server
+          property: host
+
+  # 3. Node.js API Gateway
+  - type: web
+    name: fed-pneumo-api-gateway
+    env: node
+    region: oregon
+    plan: free
+    buildCommand: cd server && npm install
+    startCommand: cd server && node index.js
+    envVars:
+      - key: NODE_VERSION
+        value: 20.10.0
+      - key: PYTHON_INFERENCE_URL
+        fromService:
+          type: web
+          name: fed-pneumo-inference-api
+          property: host
+      - key: FL_SERVER_URL
+        fromService:
+          type: web
+          name: fed-pneumo-fl-server
+          property: host
+
+  # 4. React Enterprise Web UI (Static Site)
+  - type: web
+    name: fed-pneumo-care-ui
+    env: static
+    region: oregon
+    plan: free
+    buildCommand: cd frontend/pneumonia-classifier && npm install && npm run build
+    staticPublishPath: ./frontend/pneumonia-classifier/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
